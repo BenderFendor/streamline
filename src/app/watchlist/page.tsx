@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect, useMemo } from 'react';
+import { useState, useEffect, useMemo, useCallback } from 'react';
 import { useRouter } from 'next/navigation';
 import Image from 'next/image';
 import { fetchWatchlist } from '@/app/lib/api';
@@ -19,13 +19,31 @@ export default function WatchlistPage() {
   const [updateFeedback, setUpdateFeedback] = useState<{ id: string; type: 'success' | 'error' } | null>(null);
   const [mousePos, setMousePos] = useState({ x: 0, y: 0 });
 
+  const persistWatchlist = useCallback((items: WatchlistItem[]) => {
+    try {
+      localStorage.setItem('streamline_watchlist', JSON.stringify(items));
+    } catch {
+      // localStorage unavailable or quota exceeded
+    }
+  }, []);
+
   useEffect(() => {
+    const cached = localStorage.getItem('streamline_watchlist');
+    if (cached) {
+      try {
+        /* eslint-disable-next-line react-hooks/set-state-in-effect */
+        setWatchlist(JSON.parse(cached));
+      } catch {
+        localStorage.removeItem('streamline_watchlist');
+      }
+    }
     const loadWatchlist = async () => {
       const data = await fetchWatchlist();
       setWatchlist(data);
+      persistWatchlist(data);
     };
     loadWatchlist();
-  }, []);
+  }, [persistWatchlist]);
 
   useEffect(() => {
     const handleMouseMove = (e: MouseEvent) => {
@@ -37,6 +55,12 @@ export default function WatchlistPage() {
     window.addEventListener('mousemove', handleMouseMove);
     return () => window.removeEventListener('mousemove', handleMouseMove);
   }, []);
+
+  useEffect(() => {
+    if (watchlist.length > 0) {
+      persistWatchlist(watchlist);
+    }
+  }, [watchlist, persistWatchlist]);
 
   const stats = useMemo(() => {
     const total = watchlist.length;
@@ -152,6 +176,31 @@ export default function WatchlistPage() {
   // Choose poster thumbnails for floating animation
   const floatingPosters = watchlist.slice(0, 8).map(i => i.imageUrl).filter(Boolean) as string[];
 
+  const exportMarkdown = () => {
+    const lines: string[] = [
+      '# Streamline Watchlist Export',
+      '',
+      `Generated: ${new Date().toISOString().split('T')[0]}`,
+      '',
+      `| # | Title | Type | Progress | Rating | Year |`,
+      `|---|-------|------|----------|--------|------|`,
+    ];
+    sortedAndFilteredWatchlist.forEach((item, i) => {
+      const progress = item.progress !== undefined ? `${Math.round(item.progress)}%` : '-';
+      const rating = item.rating ? `${item.rating}/5` : '-';
+      const year = item.year || '-';
+      lines.push(`| ${i + 1} | ${item.title} | ${item.mediaType} | ${progress} | ${rating} | ${year} |`);
+    });
+    lines.push('', `Total: ${sortedAndFilteredWatchlist.length} items`);
+    const blob = new Blob([lines.join('\n')], { type: 'text/markdown' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `streamline-watchlist-${new Date().toISOString().split('T')[0]}.md`;
+    a.click();
+    URL.revokeObjectURL(url);
+  };
+
   return (
     <PageWrapper showFloatingPosters={false}>
       <CinematicNav />
@@ -196,6 +245,13 @@ export default function WatchlistPage() {
               <option value="anime">Anime</option>
               <option value="book">Books</option>
             </select>
+            <button
+              onClick={exportMarkdown}
+              disabled={watchlist.length === 0}
+              className="px-4 py-2 bg-black/40 backdrop-blur-sm border border-white/10 rounded-lg text-sm text-gray-400 hover:text-white hover:bg-white/10 transition-all interactive disabled:opacity-30"
+            >
+              Export Markdown
+            </button>
           </div>
         </div>
 

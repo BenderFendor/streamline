@@ -194,30 +194,6 @@ export default function ShowsPage() {
 
         {/* Controls Bar */}
         <div className="flex flex-col lg:flex-row gap-4 mb-8">
-          {/* Media Type Toggle */}
-          <div className="flex items-center gap-2 bg-white/5 backdrop-blur-sm rounded-xl p-1 border border-white/10">
-            <button
-              onClick={() => setMediaType('movie')}
-              className={`px-6 py-2.5 rounded-lg font-medium transition-all duration-300 ${
-                mediaType === 'movie' 
-                  ? 'bg-red-600 text-white shadow-lg shadow-red-900/30' 
-                  : 'text-gray-400 hover:text-white hover:bg-white/5'
-              }`}
-            >
-              Movies
-            </button>
-            <button
-              onClick={() => setMediaType('tv')}
-              className={`px-6 py-2.5 rounded-lg font-medium transition-all duration-300 ${
-                mediaType === 'tv' 
-                  ? 'bg-red-600 text-white shadow-lg shadow-red-900/30' 
-                  : 'text-gray-400 hover:text-white hover:bg-white/5'
-              }`}
-            >
-              TV Shows
-            </button>
-          </div>
-
           {/* Category Pills */}
           <div className="flex items-center gap-2 flex-wrap">
             {['popular', 'top_rated', mediaType === 'movie' ? 'now_playing' : 'on_the_air', 'upcoming'].map((cat) => (
@@ -235,7 +211,7 @@ export default function ShowsPage() {
             ))}
           </div>
 
-          {/* Search & Filters */}
+          {/* Search & Toggle & Filters */}
           <div className="flex items-center gap-3 ml-auto">
             <div className="relative">
               <input
@@ -248,6 +224,30 @@ export default function ShowsPage() {
               <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5 absolute left-3 top-1/2 -translate-y-1/2 text-gray-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
               </svg>
+            </div>
+
+            {/* Media Type Toggle */}
+            <div className="flex items-center gap-2 bg-white/5 backdrop-blur-sm rounded-xl p-1 border border-white/10">
+              <button
+                onClick={() => setMediaType('movie')}
+                className={`px-4 py-2 rounded-lg text-sm font-medium transition-all duration-300 ${
+                  mediaType === 'movie' 
+                    ? 'bg-red-600 text-white shadow-lg shadow-red-900/30' 
+                    : 'text-gray-400 hover:text-white hover:bg-white/5'
+                }`}
+              >
+                Movies
+              </button>
+              <button
+                onClick={() => setMediaType('tv')}
+                className={`px-4 py-2 rounded-lg text-sm font-medium transition-all duration-300 ${
+                  mediaType === 'tv' 
+                    ? 'bg-red-600 text-white shadow-lg shadow-red-900/30' 
+                    : 'text-gray-400 hover:text-white hover:bg-white/5'
+                }`}
+              >
+                TV
+              </button>
             </div>
             
             <button
